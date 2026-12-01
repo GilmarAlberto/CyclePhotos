@@ -1,2 +1,2 @@
 /// Versão mostrada no app. Manter igual ao `version:` do pubspec.yaml.
-const String kAppVersion = '0.3.0';
+const String kAppVersion = '0.3.1';

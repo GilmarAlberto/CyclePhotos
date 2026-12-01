@@ -44,6 +44,7 @@ class InicioPage extends StatefulWidget {
 class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
   List<AssetPathEntity> _albuns = [];
   bool _negado = false;
+  bool _limitado = false; // Android 14+: usuário liberou só algumas fotos
   bool _carregando = true;
   int _versao = 0;
   bool _lendo = false;
@@ -65,7 +66,13 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _negado) _conferirPermissao();
+    if (state != AppLifecycleState.resumed) return;
+    if (_negado) {
+      _conferirPermissao();
+    } else if (_limitado || _albuns.isEmpty) {
+      // voltou das configurações ou do seletor de fotos: relê sem abrir diálogo
+      _carregar(pedir: false);
+    }
   }
 
   /// Enquanto o acesso está negado, confere (sem abrir diálogo) se o usuário
@@ -86,18 +93,21 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _carregar() async {
+  Future<void> _carregar({bool pedir = true}) async {
     if (_lendo) return;
     _lendo = true;
     try {
-      await _ler();
+      await _ler(pedir: pedir);
     } finally {
       _lendo = false;
     }
   }
 
-  Future<void> _ler() async {
-    final perm = await PhotoManager.requestPermissionExtend();
+  Future<void> _ler({bool pedir = true}) async {
+    final perm = pedir
+        ? await PhotoManager.requestPermissionExtend()
+        : await PhotoManager.getPermissionState(
+            requestOption: const PermissionRequestOption());
     if (!mounted) return;
     if (!perm.hasAccess) {
       setState(() {
@@ -114,6 +124,7 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
       _versao++;
       _albuns = albuns;
       _negado = false;
+      _limitado = perm == PermissionState.limited;
       _carregando = false;
     });
     unawaited(_reabrirAlbumDoEnvio());
@@ -173,9 +184,25 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
       );
     }
     if (_albuns.isEmpty) {
-      return const Center(child: Text('Nenhuma foto ou vídeo encontrado.'));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                  _limitado
+                      ? 'Você liberou o acesso a algumas fotos, mas nenhuma foi escolhida.'
+                      : 'Nenhuma foto ou vídeo encontrado.',
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              ..._botoesDeAcesso(),
+            ],
+          ),
+        ),
+      );
     }
-    return GridView.builder(
+    final grade = GridView.builder(
       padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12),
@@ -185,6 +212,53 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
           album: _albuns[i],
           aoVoltar: _carregar),
     );
+    if (!_limitado) return grade;
+    return Column(
+      children: [
+        Material(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Column(
+              children: [
+                const Text(
+                    'O CyclePhotos está vendo só as fotos que você escolheu.',
+                    textAlign: TextAlign.center),
+                Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: _botoesDeAcesso(compacto: true)),
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: grade),
+      ],
+    );
+  }
+
+  /// Botões para escolher mais fotos (acesso parcial) ou liberar todas.
+  List<Widget> _botoesDeAcesso({bool compacto = false}) {
+    Future<void> escolher() async {
+      if (_limitado) {
+        await PhotoManager.presentLimited();
+        _carregar(pedir: false);
+      } else {
+        _carregar();
+      }
+    }
+
+    return [
+      if (compacto)
+        TextButton(onPressed: escolher, child: const Text('Escolher mais fotos'))
+      else
+        FilledButton(
+            onPressed: escolher,
+            child: Text(_limitado ? 'Escolher fotos' : 'Procurar de novo')),
+      TextButton(
+          onPressed: PhotoManager.openSetting,
+          child: const Text('Permitir acesso a todas')),
+    ];
   }
 }
 
