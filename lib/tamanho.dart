@@ -15,6 +15,14 @@ String formatarTamanho(int bytes) {
   return '$bytes B';
 }
 
+/// "1 item", "2 itens".
+String textoItens(int n) => n == 1 ? '1 item' : '$n itens';
+
+/// Nome do álbum na tela: o álbum que junta tudo vem como "Recent" da
+/// biblioteca; as demais são pastas reais do Android e ficam como estão.
+String nomeDoAlbum(AssetPathEntity album) =>
+    album.isAll ? 'Recentes' : album.name;
+
 /// Tamanho em disco dos itens e totais por álbum, com cache.
 class Tamanhos {
   static final Map<String, int> _itens = {};

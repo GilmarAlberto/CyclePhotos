@@ -222,7 +222,9 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
             child: Column(
               children: [
                 const Text(
-                    'O CyclePhotos está vendo só as fotos que você escolheu.',
+                    'O CyclePhotos está vendo só as fotos que você escolheu. '
+                    'Para liberar todas, toque em "Permitir acesso a todas" e '
+                    'escolha Permissões > Fotos > Permitir tudo.',
                     textAlign: TextAlign.center),
                 Wrap(
                     alignment: WrapAlignment.center,
@@ -293,12 +295,12 @@ class _CartaoAlbum extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(album.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(nomeDoAlbum(album), maxLines: 1, overflow: TextOverflow.ellipsis),
           FutureBuilder<List<int>>(
             future: Future.wait([album.assetCountAsync, Tamanhos.doAlbum(album)]),
             builder: (_, snap) => Text(
                 snap.hasData
-                    ? '${snap.data![0]} itens · ${formatarTamanho(snap.data![1])}'
+                    ? '${textoItens(snap.data![0])} · ${formatarTamanho(snap.data![1])}'
                     : 'calculando…',
                 style: Theme.of(context).textTheme.bodySmall),
           ),
