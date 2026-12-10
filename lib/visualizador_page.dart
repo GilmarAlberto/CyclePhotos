@@ -83,14 +83,34 @@ class _VisualizadorPageState extends State<VisualizadorPage> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
+        toolbarHeight: 72,
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: FutureBuilder<int>(
-          future: Tamanhos.doItem(widget.itens[_atual]),
-          initialData: Tamanhos.emCache(widget.itens[_atual]),
-          builder: (_, snap) => Text(
-              '${_atual + 1} de ${widget.itens.length}'
-              '${snap.hasData ? ' · ${formatarTamanho(snap.data!)}' : ''}'),
+        title: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'CyclePhotos',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            FutureBuilder<int>(
+              future: Tamanhos.doItem(widget.itens[_atual]),
+              initialData: Tamanhos.emCache(widget.itens[_atual]),
+              builder: (_, snap) => Text(
+                '${_atual + 1} de ${widget.itens.length}'
+                '${snap.hasData ? ' · ${formatarTamanho(snap.data!)}' : ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.white70,
+                    ),
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
