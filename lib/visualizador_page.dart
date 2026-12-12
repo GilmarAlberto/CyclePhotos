@@ -115,7 +115,7 @@ class _VisualizadorPageState extends State<VisualizadorPage> {
         actions: [
           IconButton(
               icon: const Icon(Icons.share_outlined),
-              tooltip: 'Enviar',
+              tooltip: 'Compartilhar',
               onPressed: _enviar),
           IconButton(
               icon: const Icon(Icons.delete_outline),

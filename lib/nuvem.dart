@@ -35,6 +35,18 @@ class ResultadoNuvem {
   final List<String> falhas;
 }
 
+/// Mensagem em português para quando não dá para entrar no Drive.
+String textoErroDrive(Object? erro) {
+  final detalhe = '$erro';
+  const base = 'Não foi possível entrar no Google Drive. Nada foi apagado.';
+  if (detalhe.contains('reauth')) {
+    return '$base\n\nO Google pediu para confirmar sua conta. Abra '
+        'Configurações > Contas, entre de novo na conta Google e tente '
+        'outra vez.\n\n($detalhe)';
+  }
+  return '$base\n\n($detalhe)';
+}
+
 class Nuvem {
   static bool _iniciado = false;
 
@@ -44,8 +56,14 @@ class Nuvem {
       await login.initialize(serverClientId: kServerClientId);
       _iniciado = true;
     }
-    final conta = await login.attemptLightweightAuthentication() ??
-        await login.authenticate();
+    // Se a entrada silenciosa falhar, ainda tenta a tela de escolha da conta.
+    GoogleSignInAccount? conhecida;
+    try {
+      conhecida = await login.attemptLightweightAuthentication();
+    } catch (_) {
+      conhecida = null;
+    }
+    final conta = conhecida ?? await login.authenticate(scopeHint: _escopos);
     final cabecalhos = await conta.authorizationClient
         .authorizationHeaders(_escopos, promptIfNecessary: true);
     return drive.DriveApi(_ClienteGoogle(cabecalhos!));
@@ -90,6 +108,8 @@ class Nuvem {
         final enviado = await api.files.create(
           drive.File(name: nome, parents: [pasta]),
           uploadMedia: drive.Media(arquivo.openRead(), tamanho),
+          // Em partes: álbum inteiro pode ter vídeo grande.
+          uploadOptions: drive.UploadOptions.resumable,
           $fields: 'id,size,md5Checksum',
         );
         final igual = enviado.id != null &&

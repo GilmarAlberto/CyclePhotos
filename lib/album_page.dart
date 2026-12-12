@@ -83,12 +83,22 @@ class _AlbumPageState extends State<AlbumPage> {
     await prefs.remove(kAlbumEmEnvio);
   }
 
+  Future<void> _albumInteiro() async {
+    await _selecionarTudo();
+    if (!mounted || !_selecionando) return;
+    await _nuvem();
+    // Cancelou: não deixa o álbum todo marcado.
+    if (mounted) setState(_selecionados.clear);
+  }
+
   Future<void> _nuvem() async {
+    final quantos = textoItens(_selecionados.length);
     final modo = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Enviar para o Google Drive'),
-        content: const Text(
+        content: Text(
+            '$quantos.\n\n'
             'Mover: envia, o app confere que chegou e só então apaga do celular.\n\n'
             'Copiar: envia e deixa no celular.'),
         actions: [
@@ -135,8 +145,7 @@ class _AlbumPageState extends State<AlbumPage> {
     if (!mounted) return;
     Navigator.pop(context); // fecha o andamento
     if (r == null) {
-      await _aviso('Não foi possível entrar no Google Drive. '
-          'Nada foi apagado.\n\n($erro)');
+      await _aviso(textoErroDrive(erro));
       return;
     }
     var apagados = 0;
@@ -257,11 +266,16 @@ class _AlbumPageState extends State<AlbumPage> {
           children: [
             Text(_selecionando
                 ? '${_selecionados.length} selecionado(s)'
-                : widget.album.name),
+                : nomeDoAlbum(widget.album)),
             _subtitulo(),
           ],
         ),
         actions: [
+          if (!_selecionando)
+            IconButton(
+                icon: const Icon(Icons.cloud_upload_outlined),
+                tooltip: 'Enviar o álbum inteiro para o Drive',
+                onPressed: _itens.isEmpty ? null : _albumInteiro),
           if (_selecionando)
             IconButton(
                 icon: const Icon(Icons.select_all),
@@ -275,7 +289,7 @@ class _AlbumPageState extends State<AlbumPage> {
           if (_selecionando)
             IconButton(
                 icon: const Icon(Icons.share_outlined),
-                tooltip: 'Enviar',
+                tooltip: 'Compartilhar',
                 onPressed: _enviar),
           if (_selecionando)
             IconButton(

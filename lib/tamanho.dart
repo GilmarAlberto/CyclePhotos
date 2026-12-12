@@ -20,8 +20,11 @@ String textoItens(int n) => n == 1 ? '1 item' : '$n itens';
 
 /// Nome do álbum na tela: o álbum que junta tudo vem como "Recent" da
 /// biblioteca; as demais são pastas reais do Android e ficam como estão.
-String nomeDoAlbum(AssetPathEntity album) =>
-    album.isAll ? 'Recentes' : album.name;
+/// Arquivos soltos na raiz do aparelho vêm numa pasta sem nome.
+String nomeDoAlbum(AssetPathEntity album) {
+  if (album.isAll) return 'Recentes';
+  return album.name.trim().isEmpty ? 'Sem nome' : album.name;
+}
 
 /// Tamanho em disco dos itens e totais por álbum, com cache.
 class Tamanhos {
