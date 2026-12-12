@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'album_page.dart';
 import 'anuncios.dart';
 import 'app_version.dart';
+import 'dicas.dart';
 import 'tamanho.dart';
 
 void main() {
@@ -49,6 +50,24 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
   int _versao = 0;
   bool _lendo = false;
   Timer? _vigia;
+  final _dicaAlbumKey = GlobalKey();
+  final _dicaAjudaKey = GlobalKey();
+
+  List<DicaPasso> _passosDasDicas() => [
+        if (_albuns.isNotEmpty)
+          DicaPasso(
+            alvo: _dicaAlbumKey,
+            titulo: 'Seus álbuns',
+            texto: 'Toque num álbum para ver as fotos e os vídeos. Embaixo do '
+                'nome aparece quantos itens ele tem e o espaço que ocupa.',
+          ),
+        DicaPasso(
+          alvo: _dicaAjudaKey,
+          titulo: 'Rever as dicas',
+          texto: 'Quando quiser ver as dicas de novo, toque neste botão. Dentro '
+              'do álbum ele explica a nuvem, o compartilhar e o apagar.',
+        ),
+      ];
 
   @override
   void initState() {
@@ -128,6 +147,12 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
       _carregando = false;
     });
     unawaited(_reabrirAlbumDoEnvio());
+    if (!mounted || _albuns.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        mostrarDicasUmaVez(context, kDicasInicio, _passosDasDicas());
+      }
+    });
   }
 
   /// O app foi fechado enquanto compartilhava: volta ao álbum em que estava.
@@ -146,7 +171,16 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('CyclePhotos')),
+      appBar: AppBar(
+        title: const Text('CyclePhotos'),
+        actions: [
+          IconButton(
+              key: _dicaAjudaKey,
+              icon: const Icon(Icons.help_outline),
+              tooltip: 'Dicas',
+              onPressed: () => mostrarDicas(context, _passosDasDicas())),
+        ],
+      ),
       body: _corpo(),
       bottomNavigationBar: SafeArea(
         child: Column(
@@ -207,10 +241,15 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12),
       itemCount: _albuns.length,
-      itemBuilder: (_, i) => _CartaoAlbum(
-          key: ValueKey('${_albuns[i].id}-$_versao'),
-          album: _albuns[i],
-          aoVoltar: _carregar),
+      itemBuilder: (_, i) {
+        final cartao = _CartaoAlbum(
+            key: ValueKey('${_albuns[i].id}-$_versao'),
+            album: _albuns[i],
+            aoVoltar: _carregar);
+        return i == 0
+            ? KeyedSubtree(key: _dicaAlbumKey, child: cartao)
+            : cartao;
+      },
     );
     if (!_limitado) return grade;
     return Column(

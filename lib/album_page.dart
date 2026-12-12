@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
 import 'anuncios.dart';
+import 'dicas.dart';
 import 'nuvem.dart';
 import 'tamanho.dart';
 import 'visualizador_page.dart';
@@ -34,6 +35,35 @@ class _AlbumPageState extends State<AlbumPage> {
   bool _fim = false;
 
   late Future<int> _totalAlbum;
+  final _dicaItemKey = GlobalKey();
+  final _dicaNuvemKey = GlobalKey();
+  final _dicaAjudaKey = GlobalKey();
+
+  List<DicaPasso> _passosDasDicas() => [
+        DicaPasso(
+          alvo: _dicaItemKey,
+          titulo: 'Abrir e marcar',
+          texto: 'Toque para abrir a foto ou o vídeo. Segure o dedo para '
+              'marcar; depois toque nos outros que quiser.',
+        ),
+        DicaPasso(
+          alvo: _dicaNuvemKey,
+          titulo: 'Álbum inteiro na nuvem',
+          texto: 'Manda todo o álbum para o Google Drive. Copiar deixa no '
+              'celular. Mover confere se chegou e só então apaga do celular.',
+        ),
+        DicaPasso(
+          alvo: _dicaItemKey,
+          titulo: 'Com itens marcados',
+          texto: 'No alto aparecem os botões: selecionar tudo, mandar para o '
+              'Drive, compartilhar e apagar.',
+        ),
+        DicaPasso(
+          alvo: _dicaAjudaKey,
+          titulo: 'Rever as dicas',
+          texto: 'Quando quiser ver estas dicas de novo, toque neste botão.',
+        ),
+      ];
 
   bool get _selecionando => _selecionados.isNotEmpty;
 
@@ -245,11 +275,20 @@ class _AlbumPageState extends State<AlbumPage> {
     final novos = await widget.album
         .getAssetListRange(start: _itens.length, end: _itens.length + _lote);
     if (!mounted) return;
+    final primeiroLote = _itens.isEmpty;
     setState(() {
       _itens.addAll(novos);
       _fim = novos.length < _lote;
       _carregando = false;
     });
+    if (primeiroLote && _itens.isNotEmpty) {
+      // Espera a transição de tela terminar para os balões acharem os alvos.
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted && !_selecionando) {
+          mostrarDicasUmaVez(context, kDicasAlbum, _passosDasDicas());
+        }
+      });
+    }
   }
 
   @override
@@ -273,9 +312,16 @@ class _AlbumPageState extends State<AlbumPage> {
         actions: [
           if (!_selecionando)
             IconButton(
+                key: _dicaNuvemKey,
                 icon: const Icon(Icons.cloud_upload_outlined),
                 tooltip: 'Enviar o álbum inteiro para o Drive',
                 onPressed: _itens.isEmpty ? null : _albumInteiro),
+          if (!_selecionando)
+            IconButton(
+                key: _dicaAjudaKey,
+                icon: const Icon(Icons.help_outline),
+                tooltip: 'Dicas',
+                onPressed: () => mostrarDicas(context, _passosDasDicas())),
           if (_selecionando)
             IconButton(
                 icon: const Icon(Icons.select_all),
@@ -309,6 +355,7 @@ class _AlbumPageState extends State<AlbumPage> {
           final item = _itens[i];
           final marcado = _selecionados.contains(item.id);
           return GestureDetector(
+            key: i == 0 ? _dicaItemKey : null,
             onLongPress: () => _alternar(item),
             onTap: () async {
               if (_selecionando) {
