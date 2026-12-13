@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'album_page.dart';
 import 'anuncios.dart';
 import 'app_version.dart';
+import 'cabecalho.dart';
 import 'dicas.dart';
 import 'tamanho.dart';
 
@@ -172,7 +173,7 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CyclePhotos'),
+        title: const MarcaApp(tamanho: 30),
         actions: [
           IconButton(
               key: _dicaAjudaKey,

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 import 'album_page.dart' show kAlbumEmEnvio;
+import 'cabecalho.dart';
 import 'tamanho.dart';
 
 class VisualizadorPage extends StatefulWidget {
@@ -90,13 +91,7 @@ class _VisualizadorPageState extends State<VisualizadorPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'CyclePhotos',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
+            const MarcaApp(tamanho: 22, cor: Colors.white),
             FutureBuilder<int>(
               future: Tamanhos.doItem(widget.itens[_atual]),
               initialData: Tamanhos.emCache(widget.itens[_atual]),

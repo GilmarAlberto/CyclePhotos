@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
 import 'anuncios.dart';
+import 'cabecalho.dart';
 import 'dicas.dart';
 import 'nuvem.dart';
 import 'tamanho.dart';
@@ -295,6 +296,7 @@ class _AlbumPageState extends State<AlbumPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 76,
         leading: _selecionando
             ? IconButton(
                 icon: const Icon(Icons.close),
@@ -303,9 +305,12 @@ class _AlbumPageState extends State<AlbumPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_selecionando
-                ? '${_selecionados.length} selecionado(s)'
-                : nomeDoAlbum(widget.album)),
+            const MarcaApp(tamanho: 18),
+            Text(
+                _selecionando
+                    ? '${_selecionados.length} selecionado(s)'
+                    : nomeDoAlbum(widget.album),
+                style: Theme.of(context).textTheme.titleMedium),
             _subtitulo(),
           ],
         ),
