@@ -23,7 +23,7 @@ String textoItens(int n) => n == 1 ? '1 item' : '$n itens';
 /// Arquivos soltos na raiz do aparelho vêm numa pasta sem nome.
 String nomeDoAlbum(AssetPathEntity album) {
   if (album.isAll) return 'Recentes';
-  return album.name.trim().isEmpty ? 'Sem nome' : album.name;
+  return album.name.trim().isEmpty ? 'Armazenamento interno' : album.name;
 }
 
 /// Tamanho em disco dos itens e totais por álbum, com cache.
