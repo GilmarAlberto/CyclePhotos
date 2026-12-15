@@ -329,7 +329,9 @@ class _CartaoAlbum extends StatelessWidget {
                 builder: (_, snap) {
                   final item = snap.data?.firstOrNull;
                   if (item == null) return const ColoredBox(color: Colors.black12);
-                  return _Miniatura(item: item, tamanho: 400);
+                  // Preenche a célula inteira (corta as sobras): todas as capas ficam do mesmo tamanho.
+                  return SizedBox.expand(
+                      child: _Miniatura(item: item, tamanho: 400));
                 },
               ),
             ),
