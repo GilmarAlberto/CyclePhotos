@@ -39,6 +39,8 @@ dependencies:
   photo_manager_image_provider: ^2.2.0
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  in_app_review: ^2.0.12
   google_sign_in: ^7.2.0
   google_mobile_ads: ^9.2.0
   googleapis: ^18.0.0

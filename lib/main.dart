@@ -8,8 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'album_page.dart';
 import 'anuncios.dart';
 import 'app_version.dart';
+import 'avaliacao.dart';
 import 'cabecalho.dart';
 import 'dicas.dart';
+import 'fale_conosco.dart';
 import 'tamanho.dart';
 
 void main() {
@@ -74,7 +76,13 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _carregar();
+    // Depois da 1ª leitura, pede a avaliação da Play Store (só Android, só quem
+    // já tem fotos no app; regras em avaliacao_politica.dart).
+    _carregar().then((_) {
+      if (mounted) {
+        registrarAberturaEPedirAvaliacao(setupCompleto: _albuns.isNotEmpty);
+      }
+    });
   }
 
   @override
@@ -175,6 +183,10 @@ class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
       appBar: AppBar(
         title: const MarcaApp(tamanho: 30),
         actions: [
+          IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: 'Fale conosco e avaliação',
+              onPressed: () => showFaleConoscoModal(context)),
           IconButton(
               key: _dicaAjudaKey,
               icon: const Icon(Icons.help_outline),
