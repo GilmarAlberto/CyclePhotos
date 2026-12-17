@@ -31,3 +31,11 @@ Ainda **não testado em aparelho físico**.
 
 ## Versão
 A versão fica em `lib/app_version.dart` (`kAppVersion`) e no `version:` do `pubspec.yaml`. **Toda mudança em `lib/` sobe a versão nos dois lugares**, no mesmo commit. Versão atual: **0.3.5**.
+
+
+## Anúncios (AdMob): ID de teste x ID real — REGRA DA CYCLEDEV (17/12/2026)
+
+- **Build de TESTE** (teste fechado ou interno na Play): gerar SEMPRE com `--dart-define=ANUNCIO_TESTE=true`, que força o banner de teste do Google, mesmo em release. Ex.: `flutter build appbundle --release --dart-define=ANUNCIO_TESTE=true`. Assim testadores, o A31 e o celular do Gil veem anúncio de teste (como nos outros desenvolvedores) e ninguém gera clique real (clicar no próprio anúncio real pode suspender a conta do AdMob).
+- **Build de PRODUÇÃO**: gerar SEM essa opção (`flutter build appbundle --release`), que usa o ID real. Produção sempre tem build próprio: **nunca promover para produção um .aab gerado para teste**.
+- **Debug/profile**: sempre ID de teste (decidido por `kReleaseMode` no arquivo de anúncios).
+- Conferir antes de enviar: `strings` no `libapp.so` do .aab. Build de produção só tem o ID real; build de teste só tem `ca-app-pub-3940256099942544/6300978111`.
