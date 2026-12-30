@@ -18,6 +18,19 @@ String formatarTamanho(int bytes) {
 /// "1 item", "2 itens".
 String textoItens(int n) => n == 1 ? '1 item' : '$n itens';
 
+String textoSelecionados(int n) => n == 1 ? '1 selecionado' : '$n selecionados';
+
+String textoEnviados(int n, String pasta) =>
+    '${textoItens(n)} ${n == 1 ? 'enviado' : 'enviados'} ao Drive '
+    '(pasta "$pasta") e ${n == 1 ? 'conferido' : 'conferidos'}.';
+
+String textoApagados(int n) =>
+    '${textoItens(n)} ${n == 1 ? 'apagado' : 'apagados'} do celular.';
+
+String textoFalhas(int n) => n == 1
+    ? '1 item não pôde ser enviado e continua no celular.'
+    : '$n itens não puderam ser enviados e continuam no celular.';
+
 /// Nome do álbum na tela: o álbum que junta tudo vem como "Recent" da
 /// biblioteca; as demais são pastas reais do Android e ficam como estão.
 /// Arquivos soltos na raiz do aparelho vêm numa pasta sem nome.

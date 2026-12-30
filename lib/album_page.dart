@@ -192,11 +192,10 @@ class _AlbumPageState extends State<AlbumPage> {
     }
     setState(_selecionados.clear);
     final n = r.enviadosConferidos.length;
-    var msg = '$n enviado(s) ao Drive (pasta "$kPastaNuvem") e conferido(s).';
-    if (modo == 'mover') msg += '\n$apagados apagado(s) do celular.';
+    var msg = textoEnviados(n, kPastaNuvem);
+    if (modo == 'mover') msg += '\n${textoApagados(apagados)}';
     if (r.falhas.isNotEmpty) {
-      msg += '\n\n${r.falhas.length} não puderam ser enviados e '
-          'continuam no celular.';
+      msg += '\n\n${textoFalhas(r.falhas.length)}';
     }
     await _aviso(msg);
   }
@@ -308,7 +307,7 @@ class _AlbumPageState extends State<AlbumPage> {
             const MarcaApp(tamanho: 18),
             Text(
                 _selecionando
-                    ? '${_selecionados.length} selecionado(s)'
+                    ? textoSelecionados(_selecionados.length)
                     : nomeDoAlbum(widget.album),
                 style: Theme.of(context).textTheme.titleMedium),
             _subtitulo(),
